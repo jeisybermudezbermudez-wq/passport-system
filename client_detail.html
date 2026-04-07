@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set done, total = checklist_progress(client) %}
+<div class="grid-2">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0;">{{ client['full_name'] }}</h2>
+        <div class="muted">Código: {{ client['reference_code'] or '-' }}</div>
+        <div class="muted">Creado: {{ client['created_at'] }} | Actualizado: {{ client['updated_at'] }}</div>
+      </div>
+      <form class="no-print" method="post" action="{{ url_for('delete_client', client_id=client['id']) }}" onsubmit="return confirm('¿Seguro que deseas eliminar este expediente?');">
+        <button class="btn btn-danger" type="submit">Eliminar</button>
+      </form>
+    </div>
+
+    <div class="actions no-print" style="margin-top:14px;">
+      <a href="{{ url_for('receipt', client_id=client['id']) }}" class="btn btn-gold" target="_blank">Recibo imprimible</a>
+      <a href="{{ url_for('checklist', client_id=client['id']) }}" class="btn btn-secondary" target="_blank">Checklist imprimible</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Volver</a>
+    </div>
+
+    <hr style="margin:18px 0;border:none;border-top:1px solid #e8ebf0;">
+    <form method="post" enctype="multipart/form-data">
+      {% include '_form.html' %}
+      <button type="submit">Guardar cambios</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Resumen del expediente</h3>
+    <p><strong>Tipo:</strong> {{ client['process_type'] or '-' }}</p>
+    <p><strong>Estatus:</strong> {{ client['status'] }}</p>
+    <p><strong>Estatus de pago:</strong> {{ client['payment_status'] or '-' }}</p>
+    <p><strong>Tracking:</strong> {{ client['tracking_number'] or '-' }}</p>
+    <p><strong>Checklist:</strong> {{ done }}/{{ total }} completado</p>
+
+    <hr style="margin:18px 0;border:none;border-top:1px solid #e8ebf0;">
+    <h3>Totales</h3>
+    <p><strong>Servicio:</strong> ${{ '%.2f'|format(client['service_fee'] or 0) }}</p>
+    <p><strong>Gobierno:</strong> ${{ '%.2f'|format(client['government_fee'] or 0) }}</p>
+    <p><strong>Envío:</strong> ${{ '%.2f'|format(client['shipping_fee'] or 0) }}</p>
+    <p><strong>Total:</strong> ${{ '%.2f'|format(total_due(client)) }}</p>
+    <p><strong>Pagado:</strong> ${{ '%.2f'|format(client['amount_paid'] or 0) }}</p>
+    <p><strong>Balance:</strong> ${{ '%.2f'|format(total_due(client) - (client['amount_paid'] or 0)) }}</p>
+
+    <hr style="margin:18px 0;border:none;border-top:1px solid #e8ebf0;">
+    <h3>Archivos rápidos</h3>
+    <ul>
+      <li>{% if client['id_file'] %}<a href="{{ url_for('uploaded_file', filename=client['id_file']) }}" target="_blank">Ver ID</a>{% else %}ID no subido{% endif %}</li>
+      <li>{% if client['passport_file'] %}<a href="{{ url_for('uploaded_file', filename=client['passport_file']) }}" target="_blank">Ver pasaporte</a>{% else %}Pasaporte no subido{% endif %}</li>
+      <li>{% if client['photo_file'] %}<a href="{{ url_for('uploaded_file', filename=client['photo_file']) }}" target="_blank">Ver foto</a>{% else %}Foto no subida{% endif %}</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

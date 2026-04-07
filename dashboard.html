@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="muted">Expedientes</div><div style="font-size:28px;font-weight:700;">{{ stats['total'] }}</div></div>
+  <div class="stat"><div class="muted">Pendientes</div><div style="font-size:28px;font-weight:700;">{{ stats['pending'] }}</div></div>
+  <div class="stat"><div class="muted">Listos para enviar</div><div style="font-size:28px;font-weight:700;">{{ stats['ready'] }}</div></div>
+  <div class="stat"><div class="muted">Enviados</div><div style="font-size:28px;font-weight:700;">{{ stats['sent'] }}</div></div>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px 0;">Expedientes guardados</h2>
+      <div class="muted">Busca por nombre, pasaporte, teléfono o código de referencia.</div>
+    </div>
+    <a href="{{ url_for('new_client') }}" class="btn btn-gold">+ Nuevo expediente</a>
+  </div>
+
+  <form class="no-print" method="get" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar cliente..." style="max-width:420px;">
+    <button type="submit">Buscar</button>
+    {% if q %}<a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Limpiar</a>{% endif %}
+  </form>
+
+  <div style="margin-top:18px;overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Cliente</th>
+          <th>Código</th>
+          <th>Pasaporte</th>
+          <th>Tipo</th>
+          <th>Checklist</th>
+          <th>Estatus</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for client in clients %}
+        {% set done, total = checklist_progress(client) %}
+        <tr>
+          <td>
+            <strong>{{ client['full_name'] }}</strong><br>
+            <span class="muted">{{ client['phone'] or '-' }}</span>
+          </td>
+          <td>{{ client['reference_code'] or '-' }}</td>
+          <td>{{ client['passport_number'] or '-' }}</td>
+          <td>{{ client['process_type'] or '-' }}</td>
+          <td>{{ done }}/{{ total }}</td>
+          <td><span class="pill gold">{{ client['status'] }}</span></td>
+          <td><a class="btn btn-secondary" href="{{ url_for('client_detail', client_id=client['id']) }}">Abrir</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7">Todavía no hay expedientes guardados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

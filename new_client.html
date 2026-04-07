@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Nuevo expediente</h2>
+  <div class="muted">Guarda toda la información del cliente, el checklist del paquete y los cobros.</div>
+  <form method="post" enctype="multipart/form-data" style="margin-top:18px;">
+    {% set client = None %}
+    {% include '_form.html' %}
+    <button type="submit">Guardar expediente</button>
+  </form>
+</div>
+{% endblock %}

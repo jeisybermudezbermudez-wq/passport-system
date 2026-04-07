@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:800px;margin:auto;">
+  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <div>
+      <h1 style="margin:0 0 6px 0;">{{ BUSINESS_NAME }}</h1>
+      <div class="muted">{{ BUSINESS_CITY }}</div>
+      <div class="muted">{{ BUSINESS_PHONE }}{% if BUSINESS_EMAIL %} | {{ BUSINESS_EMAIL }}{% endif %}</div>
+    </div>
+    <div style="text-align:right;">
+      <h2 style="margin:0;">Recibo</h2>
+      <div class="muted">Referencia: {{ client['reference_code'] }}</div>
+      <div class="muted">Fecha: {{ client['updated_at'][:10] }}</div>
+    </div>
+  </div>
+  <hr style="margin:18px 0;border:none;border-top:1px solid #e5e7eb;">
+  <div class="grid">
+    <div><strong>Cliente:</strong><br>{{ client['full_name'] }}</div>
+    <div><strong>Teléfono:</strong><br>{{ client['phone'] or '-' }}</div>
+    <div><strong>Pasaporte:</strong><br>{{ client['passport_number'] or '-' }}</div>
+    <div><strong>Trámite:</strong><br>{{ client['process_type'] or '-' }}</div>
+  </div>
+  <table style="margin-top:18px;">
+    <thead>
+      <tr><th>Concepto</th><th>Monto</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Servicio</td><td>${{ '%.2f'|format(client['service_fee'] or 0) }}</td></tr>
+      <tr><td>Fee gubernamental</td><td>${{ '%.2f'|format(client['government_fee'] or 0) }}</td></tr>
+      <tr><td>Envío</td><td>${{ '%.2f'|format(client['shipping_fee'] or 0) }}</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>${{ '%.2f'|format(total_due(client)) }}</strong></td></tr>
+      <tr><td>Pagado</td><td>${{ '%.2f'|format(client['amount_paid'] or 0) }}</td></tr>
+      <tr><td><strong>Balance</strong></td><td><strong>${{ '%.2f'|format(balance) }}</strong></td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:20px;"><strong>Método de pago:</strong> {{ client['payment_method'] or '-' }}</p>
+  <p><strong>Estatus de pago:</strong> {{ client['payment_status'] or '-' }}</p>
+  <p><strong>Notas:</strong> {{ client['notes'] or '-' }}</p>
+
+  <div class="no-print" style="margin-top:24px;">
+    <button onclick="window.print()">Imprimir</button>
+    <a class="btn btn-secondary" href="{{ url_for('client_detail', client_id=client['id']) }}">Volver</a>
+  </div>
+</div>
+{% endblock %}

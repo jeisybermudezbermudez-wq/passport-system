@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:440px;margin:40px auto;">
+  <h2>Entrar al sistema</h2>
+  <p class="muted">Acceso privado para {{ BUSINESS_NAME }}.</p>
+  <form method="post">
+    <label>Usuario</label>
+    <input type="text" name="username" required>
+    <label>Contraseña</label>
+    <input type="password" name="password" required>
+    <button type="submit">Entrar</button>
+  </form>
+  <p class="muted">Cambia las credenciales por defecto antes de usar el sistema con clientes reales.</p>
+</div>
+{% endblock %}

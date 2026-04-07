@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set done, total = checklist_progress(client) %}
+<div class="card" style="max-width:800px;margin:auto;">
+  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <div>
+      <h1 style="margin:0 0 6px 0;">Checklist de paquete</h1>
+      <div class="muted">{{ BUSINESS_NAME }}</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="muted">Cliente: {{ client['full_name'] }}</div>
+      <div class="muted">Referencia: {{ client['reference_code'] }}</div>
+      <div class="muted">Completado: {{ done }}/{{ total }}</div>
+    </div>
+  </div>
+  <hr style="margin:18px 0;border:none;border-top:1px solid #e5e7eb;">
+  <table>
+    <tbody>
+      <tr><td>Solicitud preparada</td><td>{% if client['check_application'] %}Sí{% else %}No{% endif %}</td></tr>
+      <tr><td>Formulario firmado</td><td>{% if client['check_signed_form'] %}Sí{% else %}No{% endif %}</td></tr>
+      <tr><td>Copia de ID</td><td>{% if client['check_id_copy'] %}Sí{% else %}No{% endif %}</td></tr>
+      <tr><td>Copia de pasaporte</td><td>{% if client['check_passport_copy'] %}Sí{% else %}No{% endif %}</td></tr>
+      <tr><td>Pasaporte original</td><td>{% if client['check_passport_original'] %}Sí{% else %}No{% endif %}</td></tr>
+      <tr><td>Foto 2x2</td><td>{% if client['check_photo'] %}Sí{% else %}No{% endif %}</td></tr>
+      <tr><td>Money order</td><td>{% if client['check_money_order'] %}Sí{% else %}No{% endif %}</td></tr>
+      <tr><td>Sobre de retorno</td><td>{% if client['check_return_envelope'] %}Sí{% else %}No{% endif %}</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:20px;"><strong>Tracking:</strong> {{ client['tracking_number'] or '-' }}</p>
+  <p><strong>Estatus:</strong> {{ client['status'] }}</p>
+  <div class="no-print" style="margin-top:24px;">
+    <button onclick="window.print()">Imprimir</button>
+    <a class="btn btn-secondary" href="{{ url_for('client_detail', client_id=client['id']) }}">Volver</a>
+  </div>
+</div>
+{% endblock %}
